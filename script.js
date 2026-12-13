@@ -438,10 +438,22 @@ function buildLevel() {
   updateHUD();
 }
 
+// Illustrated first-level background; keep the original renderer as a fallback.
+const blueCaveBackground = new Image();
+blueCaveBackground.src = "./blue-cave.webp";
+
 function drawBackground() {
   const theme = getTheme();
   const w = canvas.width;
   const h = canvas.height;
+
+  if (state.level === 1 && blueCaveBackground.complete && blueCaveBackground.naturalWidth > 0) {
+    const scale = Math.max(w / blueCaveBackground.naturalWidth, h / blueCaveBackground.naturalHeight);
+    const dw = blueCaveBackground.naturalWidth * scale;
+    const dh = blueCaveBackground.naturalHeight * scale;
+    ctx.drawImage(blueCaveBackground, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    return;
+  }
 
   const grad = ctx.createLinearGradient(0, 0, 0, h);
   grad.addColorStop(0, theme.bgTop);
