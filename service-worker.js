@@ -1,10 +1,11 @@
-const CACHE_NAME = "fish-cave-v3";
+const CACHE_NAME = "fish-cave-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./script.js",
   "./blue-cave.webp",
+  "./fish-sprites.webp",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png"

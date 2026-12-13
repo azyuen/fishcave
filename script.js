@@ -276,6 +276,8 @@ function createFish() {
 
   return {
     kind: "normal",
+    spriteRow: Math.floor(Math.random() * 4),
+    animationPhase: rand(0, 4),
     x,
     y,
     size,
@@ -295,6 +297,8 @@ function createBonusFish() {
 
   return {
     kind: "bonus",
+    spriteRow: 4,
+    animationPhase: rand(0, 4),
     x,
     y,
     size,
@@ -438,7 +442,7 @@ function buildLevel() {
   updateHUD();
 }
 
-// Illustrated first-level background; keep the original renderer as a fallback.
+// Illustrated Blue Cave background; keep the original renderer as a fallback.
 const blueCaveBackground = new Image();
 blueCaveBackground.src = "./blue-cave.webp";
 
@@ -447,7 +451,7 @@ function drawBackground() {
   const w = canvas.width;
   const h = canvas.height;
 
-  if (state.level === 1 && blueCaveBackground.complete && blueCaveBackground.naturalWidth > 0) {
+  if (theme.name === "Blue Cave" && blueCaveBackground.complete && blueCaveBackground.naturalWidth > 0) {
     const scale = Math.max(w / blueCaveBackground.naturalWidth, h / blueCaveBackground.naturalHeight);
     const dw = blueCaveBackground.naturalWidth * scale;
     const dh = blueCaveBackground.naturalHeight * scale;
@@ -526,7 +530,51 @@ function drawRodAndLine() {
   ctx.stroke();
 }
 
+// Atlas: 3 columns x 5 rows, each cell 384 x 256 pixels.
+// Rows: moonfish, clownfish, jellyfish, gummy shark, mystical golden fish.
+const fishAtlas = new Image();
+fishAtlas.src = "./fish-sprites.webp";
+const FISH_FRAME_WIDTH = 384;
+const FISH_FRAME_HEIGHT = 256;
+const SWIM_CYCLE = [0, 1, 2, 1];
+// Scale visible bodies by gameplay radius, not by transparent cell padding.
+const FISH_VISUALS = [
+  { width: 2.25, sourceWidth: 220, fps: 6 },
+  { width: 2.65, sourceWidth: 226, fps: 8 },
+  { width: 2.75, sourceWidth: 255, fps: 4 },
+  { width: 3.15, sourceWidth: 270, fps: 6 },
+  { width: 4.0, sourceWidth: 325, fps: 9 }
+];
+
+function drawFishSprite(fish) {
+  if (!fishAtlas.complete || fishAtlas.naturalWidth !== 1152 || fishAtlas.naturalHeight !== 1280) return false;
+  const row = fish.kind === "bonus" ? 4 : (fish.spriteRow ?? 0);
+  const visual = FISH_VISUALS[row];
+  const phase = (state.obstacleClock * visual.fps * Math.min(1.8, Math.max(0.8, fish.speed / (row === 4 ? 4.5 : 2.2))) + (fish.animationPhase ?? 0));
+  const frame = SWIM_CYCLE[Math.floor(phase) % SWIM_CYCLE.length];
+  const scale = fish.size * visual.width / visual.sourceWidth;
+  const w = FISH_FRAME_WIDTH * scale;
+  const h = FISH_FRAME_HEIGHT * scale;
+  ctx.save();
+  ctx.translate(fish.x, fish.y);
+  if (fish.dir < 0) ctx.scale(-1, 1);
+  ctx.drawImage(fishAtlas, frame * FISH_FRAME_WIDTH, row * FISH_FRAME_HEIGHT,
+    FISH_FRAME_WIDTH, FISH_FRAME_HEIGHT, -w / 2, -h / 2, w, h);
+  ctx.restore();
+  if (row === 4) {
+    ctx.save();
+    ctx.fillStyle = "#ffe9b0";
+    ctx.font = "bold 13px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("+10s", fish.x, fish.y - h / 2 - 2);
+    ctx.restore();
+  }
+  return true;
+}
+
 function drawFish(fish) {
+  if (drawFishSprite(fish)) return;
+  // Original graphics remain available when the atlas is not installed or loaded.
   const isBonus = fish.kind === "bonus";
 
   if (isBonus) {
