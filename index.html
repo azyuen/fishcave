@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Fish Cave Adventure</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Fish Cave" />
+</head>
+<body>
+  <div id="rotateHint" class="rotate-hint">
+    <div class="rotate-card">
+      <div class="rotate-icon">&#8635;</div>
+      <p>Turn your device sideways &mdash; this game plays best in landscape.</p>
+    </div>
+  </div>
+
+  <div class="game-shell">
+
+    <!-- HOME SCREEN -->
+    <section id="homeScreen" class="screen">
+      <div class="brand-panel">
+        <div class="brand-glow"></div>
+        <h1 class="brand-title">Fish Cave Adventure</h1>
+        <p class="brand-sub">Guide the hook. Catch the shoal. Mind the dark.</p>
+        <div class="menu-stack">
+          <button id="playBtn" class="menu-btn menu-btn-primary">Play</button>
+          <button id="leaderboardBtn" class="menu-btn">Leaderboard</button>
+          <button id="installBtn" class="menu-btn menu-btn-ghost hidden">&#128241; Install App</button>
+        </div>
+        <p class="brand-footnote">3 lives. 30 seconds. Clear as many levels as you can.</p>
+      </div>
+    </section>
+
+    <!-- NAME ENTRY SCREEN -->
+    <section id="nameScreen" class="screen hidden">
+      <div class="overlay-card standalone-card">
+        <h2>Who's fishing?</h2>
+        <p class="card-hint">Your name will be saved with your score on the leaderboard.</p>
+        <input id="nameInput" class="name-input" type="text" maxlength="16" placeholder="Enter your name" autocomplete="off" />
+        <div id="nameError" class="field-error hidden">Please enter a name (max 16 characters).</div>
+        <div class="card-btn-row">
+          <button id="nameBackBtn" class="menu-btn menu-btn-ghost">Back</button>
+          <button id="nameStartBtn" class="menu-btn menu-btn-primary">Start Fishing</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEADERBOARD SCREEN -->
+    <section id="leaderboardScreen" class="screen hidden">
+      <div class="overlay-card standalone-card leaderboard-card">
+        <h2>Leaderboard</h2>
+        <p class="card-hint">Top catches, saved on this device.</p>
+        <ol id="leaderboardList" class="leaderboard-list"></ol>
+        <button id="leaderboardMoreBtn" class="leaderboard-more hidden">&#8943;</button>
+        <p id="leaderboardEmpty" class="leaderboard-empty hidden">No scores yet — be the first to make a splash.</p>
+        <div class="card-btn-row">
+          <button id="leaderboardBackBtn" class="menu-btn menu-btn-primary">Back to Home</button>
+          <button id="clearLeaderboardBtn" class="menu-btn menu-btn-danger">Clear Scores</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME OVER SCREEN -->
+    <section id="gameOverScreen" class="screen hidden">
+      <div class="overlay-card standalone-card">
+        <h2>Game Over</h2>
+        <p id="gameOverText" class="card-hint">You ran out of lives.</p>
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-value" id="finalLevel">1</div>
+            <div class="stat-label">Level Reached</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="finalCoins">0</div>
+            <div class="stat-label">Fish Coins</div>
+          </div>
+        </div>
+        <p id="newRecordBadge" class="new-record hidden">New personal best!</p>
+        <div class="card-btn-row">
+          <button id="gameOverHomeBtn" class="menu-btn menu-btn-ghost">Home</button>
+          <button id="gameOverRetryBtn" class="menu-btn menu-btn-primary">Play Again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="gameScreen" class="screen hidden">
+      <main class="game-area">
+        <div class="canvas-frame">
+          <canvas id="gameCanvas" width="1280" height="640"></canvas>
+
+          <div class="hud-overlay">
+            <div class="hud-stats">
+              <span title="Chapter">Ch <strong id="chapter">1</strong></span>
+              <span title="Level">Lv <strong id="level">1</strong></span>
+              <span title="Fish coins">&#129517; <strong id="coins">0</strong></span>
+              <span title="Fish caught / goal"><strong id="caughtCount">0</strong>/<strong id="goalCount">0</strong> fish</span>
+              <span title="Time left">&#9200; <strong id="timeLeft">0</strong>s</span>
+              <span class="lives-display" title="Lives"><strong id="livesDisplay"></strong></span>
+            </div>
+            <div class="hud-buttons">
+              <button id="skipBtn" title="Skip Level (100 coins)">Skip</button>
+              <button id="restartBtn" title="Restart Level">Restart</button>
+              <button id="quitBtn" title="Quit to Home">&#10005;</button>
+            </div>
+          </div>
+
+          <div id="messageOverlay" class="overlay hidden">
+            <div class="overlay-card">
+              <h2 id="messageTitle">Fish Cave Adventure</h2>
+              <p id="messageText">Catch fish and avoid spikes.</p>
+              <button id="continueBtn">Start Game</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+  </div>
+
+  <div id="installModal" class="modal-overlay hidden">
+    <div class="overlay-card standalone-card">
+      <h2>Install Fish Cave Adventure</h2>
+      <p id="installInstructions" class="card-hint">
+        Add this game to your home screen to play full-screen, without the browser bar.
+      </p>
+      <div class="card-btn-row">
+        <button id="installCloseBtn" class="menu-btn menu-btn-primary">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
